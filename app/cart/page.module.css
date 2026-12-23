@@ -1,0 +1,400 @@
+/* Стили экранной формы корзины и оформления заказа (/cart) */
+
+/* Заголовок и подзаголовок страницы корзины */
+.header {
+  margin-bottom: 20px;
+}
+
+.title {
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.subtitle {
+  color: var(--text-secondary);
+  font-size: 14px;
+  margin-top: 4px;
+}
+
+/* Двухколоночная сетка оформления заказа (основные секции + итог) и адаптив */
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 390px;
+  gap: 20px;
+  align-items: start;
+}
+
+@media (max-width: 920px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Базовая карточка-панель для секций корзины, оплаты, выбора ПВЗ и итога */
+.panel {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+}
+
+.panelTitle {
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Список позиций корзины и строка отдельного товара */
+.itemList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cartRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  flex-wrap: wrap;
+}
+
+/* Подсветка позиции корзины, если остатка на складе недостаточно, и предупреждающие бейджи */
+.cartRowError {
+  border-color: var(--danger-border);
+  background: #fffafa;
+}
+
+.stockErrorBadge {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  background: var(--danger-light);
+  border: 1px solid var(--danger-border);
+  color: var(--danger);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.stockAlertBanner {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--danger-light);
+  border: 1px solid var(--danger-border);
+  color: var(--danger);
+  font-size: 13px;
+  font-weight: 500;
+  margin-bottom: 12px;
+}
+
+/* Миниатюра изображения товара в строке корзины */
+.thumb {
+  width: 60px;
+  height: 60px;
+  border-radius: var(--radius-sm);
+  background: #f8fafc;
+  border: 1px solid var(--border-color);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.thumbImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Текстовые сведения о товарной позиции (название, SKU, цена за единицу) */
+.itemInfo {
+  flex: 1;
+  min-width: 180px;
+}
+
+.itemTitle {
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.itemMeta {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+/* Степпер изменения количества, сумма строки и кнопка удаления позиции */
+.qtyControls {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 2px;
+}
+
+.qtyBtn {
+  width: 28px;
+  height: 28px;
+  border: none;
+  background: var(--bg-subtle);
+  border-radius: 4px;
+  font-weight: 700;
+}
+
+.qtyBtn:hover {
+  background: var(--bg-muted);
+}
+
+.qtyVal {
+  min-width: 22px;
+  text-align: center;
+  font-weight: 600;
+}
+
+.lineTotal {
+  font-weight: 700;
+  font-size: 15.5px;
+  min-width: 95px;
+  text-align: right;
+}
+
+.removeBtn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  padding: 6px;
+}
+
+.removeBtn:hover {
+  color: var(--danger);
+}
+
+/* Карточки радио-выбора способа оплаты и пункта выдачи заказов (ПВЗ) */
+.optionList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.optionCard {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.optionCardSelected {
+  border-color: var(--primary);
+  background: var(--primary-light);
+}
+
+/* Реквизиты карточки ПВЗ: код, адрес и режим работы */
+.pvzCode {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.pvzAddress {
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.pvzMeta {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+}
+
+/* Строки расчета итоговой суммы заказа (товары, доставка, скидка, всего к оплате) */
+.summaryRow {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+}
+
+.summaryTotal {
+  display: flex;
+  justify-content: space-between;
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--text-primary);
+  padding-top: 12px;
+  margin-top: 10px;
+  border-top: 1px solid var(--border-color);
+  margin-bottom: 16px;
+}
+
+/* Блок обязательного согласия с публичной офертой и обработкой ПД (BR-C2) */
+.consentBox {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  background: var(--warning-light);
+  border: 1px solid var(--warning-border);
+  font-size: 12.5px;
+  color: var(--text-primary);
+  margin-bottom: 14px;
+  cursor: pointer;
+}
+
+.consentBoxChecked {
+  background: var(--success-light);
+  border-color: var(--success-border);
+}
+
+/* Основная кнопка оформления/оплаты и пояснительная подсказка эскроу */
+.payBtn {
+  width: 100%;
+  padding: 12px 16px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--primary);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.payBtn:hover:not(:disabled) {
+  background: var(--primary-hover);
+}
+
+.escrowHint {
+  margin-top: 12px;
+  font-size: 12px;
+  color: var(--text-muted);
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+/* Заглушка для пустой корзины или недоступности роли покупателя */
+.empty {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 40px 24px;
+  text-align: center;
+}
+
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 14px;
+  padding: 9px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--primary);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+/* Модальное окно-заглушка платежного шлюза (эскроу-холдирование) */
+.modalBackdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modal {
+  background: var(--bg-surface);
+  border-radius: var(--radius-lg);
+  max-width: 460px;
+  width: 100%;
+  padding: 24px;
+  box-shadow: var(--shadow-lg);
+}
+
+.modalHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.modalTitle {
+  font-size: 18px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Бейдж шлюза и информационное уведомление о соответствии PCI DSS v4.0.1 */
+.gatewayBadge {
+  display: inline-block;
+  font-size: 11.5px;
+  font-weight: 600;
+  background: var(--primary-light);
+  color: var(--primary);
+  padding: 3px 8px;
+  border-radius: var(--radius-full);
+  margin-bottom: 12px;
+}
+
+.pciNotice {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  margin-bottom: 16px;
+}
+
+/* Кнопки действий в нижней части модального окна оплаты */
+.modalActions {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.cancelModalBtn {
+  flex: 1;
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  font-weight: 600;
+}
+
+.confirmPayBtn {
+  flex: 2;
+  padding: 10px 14px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--success);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.confirmPayBtn:hover {
+  background: var(--success-hover);
+}

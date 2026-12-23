@@ -1,0 +1,327 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlserver"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================================
+// 1. Пользователи, роли и доступ (FR-1–FR-6, 152-ФЗ)
+// ============================================================================
+
+model Role {
+  role_id   Int    @id @default(autoincrement()) @db.SmallInt
+  role_code String @unique @db.NVarChar(30) // buyer, seller, moderator, logistics_operator, pvz_worker
+  role_name String @db.NVarChar(100)
+  users     User[]
+
+  @@map("roles")
+}
+
+model User {
+  user_id         BigInt   @id @default(autoincrement())
+  role_id         Int      @db.SmallInt
+  assigned_pvz_id Int? // Привязка работника ПВЗ к конкретному пункту выдачи (FEAT12)
+  email           String   @unique @db.NVarChar(255)
+  phone           String?  @unique @db.NVarChar(20) // Уникальный номер телефона пользователя
+  full_name       String   @db.NVarChar(150)
+  password_hash   String   @db.NVarChar(255)
+  is_active       Boolean  @default(true)
+  pd_consent_at   DateTime @default(now()) @db.DateTimeOffset
+  created_at      DateTime @default(now()) @db.DateTimeOffset
+
+  role               Role                    @relation(fields: [role_id], references: [role_id], onDelete: NoAction, onUpdate: NoAction)
+  assigned_pvz       PickupPoint?            @relation("PvzAssignedWorkers", fields: [assigned_pvz_id], references: [pvz_id], onDelete: NoAction, onUpdate: NoAction)
+  seller_profiles    SellerProfile[]
+  onboarding_apps    OnboardingApplication[] @relation("Applicant")
+  moderated_apps     OnboardingApplication[] @relation("Moderator")
+  cart_items         CartItem[]
+  orders             Order[]                 @relation("BuyerOrders")
+  operated_shipments Shipment[]              @relation("LogisticsOperator")
+  pvz_shipments      Shipment[]              @relation("PvzWorker")
+  return_requests    ReturnRequest[]         @relation("ReturnBuyer")
+  inspected_returns  ReturnRequest[]         @relation("ReturnInspector")
+  opened_disputes    Dispute[]               @relation("DisputeOpener")
+  moderated_disputes Dispute[]               @relation("DisputeModerator")
+
+  @@map("users")
+}
+
+// ============================================================================
+// 2. Модерация и онбординг продавцов (FEAT13, BR-F5, BR-C1, BR-A5, BR-A7)
+// ============================================================================
+
+model SellerProfile {
+  seller_id           BigInt   @id @default(autoincrement())
+  user_id             BigInt // Без @unique: один продавец может иметь несколько юрлиц/ИП
+  tax_status          String   @db.NVarChar(20) // self_employed, ie, llc
+  inn                 String   @unique @db.NVarChar(12)
+  legal_name          String   @db.NVarChar(255)
+  payout_requisites   String   @db.NVarChar(Max)
+  verification_status String   @default("pending") @db.NVarChar(30) // pending, verified, blocked
+  is_risky            Boolean  @default(false)
+  rating              Decimal  @default(0.0) @db.Decimal(2, 1)
+  created_at          DateTime @default(now()) @db.DateTimeOffset
+
+  user          User          @relation(fields: [user_id], references: [user_id], onDelete: NoAction, onUpdate: NoAction)
+  products      Product[]
+  storage_cells StorageCell[] // Выделенные юрлицу продавца складские ячейки
+
+  @@map("seller_profiles")
+}
+
+model OnboardingApplication {
+  application_id    BigInt    @id @default(autoincrement())
+  user_id           BigInt
+  moderator_id      BigInt?
+  tax_status        String    @db.NVarChar(20)
+  inn               String    @db.NVarChar(12)
+  legal_name        String    @db.NVarChar(255)
+  payout_requisites String    @db.NVarChar(Max)
+  documents_url     String?   @db.NVarChar(500) // Относительный путь к PDF-документам продавца (CON-4)
+  declarations_json String    @db.NVarChar(Max)
+  gov_checks_json   String?   @db.NVarChar(Max)
+  status            String    @default("in_review") @db.NVarChar(30) // in_review, approved, rejected
+  decision_reason   String?   @db.NVarChar(Max)
+  created_at        DateTime  @default(now()) @db.DateTimeOffset
+  decided_at        DateTime? @db.DateTimeOffset
+
+  applicant User  @relation("Applicant", fields: [user_id], references: [user_id], onDelete: NoAction, onUpdate: NoAction)
+  moderator User? @relation("Moderator", fields: [moderator_id], references: [user_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("onboarding_applications")
+}
+
+// ============================================================================
+// 3. Каталог товаров, корзина и иерархия категорий (FEAT1, FEAT2, BR-F2)
+// ============================================================================
+
+model Category {
+  category_id     Int     @id @default(autoincrement())
+  parent_id       Int?
+  category_name   String  @db.NVarChar(150)
+  is_leaf         Boolean @default(false)
+  commission_rate Decimal @db.Decimal(5, 2)
+
+  parent   Category?  @relation("CategoryTree", fields: [parent_id], references: [category_id], onDelete: NoAction, onUpdate: NoAction)
+  children Category[] @relation("CategoryTree")
+  products Product[]
+
+  @@map("categories")
+}
+
+model Product {
+  product_id         BigInt   @id @default(autoincrement())
+  seller_id          BigInt
+  category_id        Int
+  sku_code           String   @db.NVarChar(64)
+  title              String   @db.NVarChar(255)
+  description        String   @db.NVarChar(Max)
+  attributes_json    String   @default("{}") @db.NVarChar(Max)
+  image_url          String?  @db.NVarChar(500)
+  price              Decimal  @db.Decimal(12, 2)
+  moderation_status  String   @default("pending_moderation") @db.NVarChar(30) // draft, pending_moderation, published, rejected, blocked
+  moderation_comment String?  @db.NVarChar(Max)
+  rating             Decimal  @default(0.0) @db.Decimal(2, 1)
+  updated_at         DateTime @default(now()) @db.DateTimeOffset
+
+  seller      SellerProfile @relation(fields: [seller_id], references: [seller_id], onDelete: NoAction, onUpdate: NoAction)
+  category    Category      @relation(fields: [category_id], references: [category_id], onDelete: NoAction, onUpdate: NoAction)
+  inventory   Inventory[]
+  cart_items  CartItem[]
+  order_items OrderItem[]
+
+  @@map("products")
+}
+
+model CartItem {
+  cart_item_id BigInt   @id @default(autoincrement())
+  user_id      BigInt
+  product_id   BigInt
+  quantity     Int      @default(1)
+  updated_at   DateTime @default(now()) @db.DateTimeOffset
+
+  user    User    @relation(fields: [user_id], references: [user_id], onDelete: NoAction, onUpdate: NoAction)
+  product Product @relation(fields: [product_id], references: [product_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([user_id, product_id])
+  @@map("cart_items")
+}
+
+// ============================================================================
+// 4. Логистика, адресный склад и ПВЗ (FEAT8, FEAT12, BR-F3, BR-F4)
+// ============================================================================
+
+model StorageCell {
+  cell_id   Int     @id @default(autoincrement())
+  seller_id BigInt? // Привязка складской ячейки к юрлицу продавца (NULL — свободная ячейка)
+  zone      String  @db.NVarChar(10)
+  rack      String  @db.NVarChar(10)
+  shelf     String  @db.NVarChar(10)
+  bin       String  @db.NVarChar(10)
+  is_active Boolean @default(true)
+
+  seller      SellerProfile? @relation(fields: [seller_id], references: [seller_id], onDelete: NoAction, onUpdate: NoAction)
+  inventory   Inventory[]
+  order_items OrderItem[]
+
+  @@unique([zone, rack, shelf, bin])
+  @@map("storage_cells")
+}
+
+model Inventory {
+  inventory_id      BigInt   @id @default(autoincrement())
+  product_id        BigInt
+  cell_id           Int
+  quantity          Int
+  reserved_quantity Int      @default(0)
+  updated_at        DateTime @default(now()) @db.DateTimeOffset
+
+  product Product     @relation(fields: [product_id], references: [product_id], onDelete: NoAction, onUpdate: NoAction)
+  cell    StorageCell @relation(fields: [cell_id], references: [cell_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([product_id, cell_id])
+  @@map("inventory")
+}
+
+model PickupPoint {
+  pvz_id       Int     @id @default(autoincrement())
+  pvz_code     String  @unique @db.NVarChar(20)
+  city         String  @db.NVarChar(100)
+  address      String  @db.NVarChar(300)
+  work_hours   String  @db.NVarChar(150)
+  storage_days Int     @default(7) @db.SmallInt
+  is_active    Boolean @default(true)
+
+  orders           Order[]
+  assigned_workers User[]  @relation("PvzAssignedWorkers")
+
+  @@map("pickup_points")
+}
+
+model Shipment {
+  shipment_id     BigInt    @id @default(autoincrement())
+  order_id        BigInt
+  operator_id     BigInt?
+  pvz_worker_id   BigInt?
+  tracking_number String?   @db.NVarChar(64)
+  direction       String    @default("forward") @db.NVarChar(20) // forward, reverse
+  status          String    @default("picking") @db.NVarChar(30) // picking, packed, in_transit, arrived_pvz, returned_warehouse
+  shipped_at      DateTime? @db.DateTimeOffset
+  arrived_pvz_at  DateTime? @db.DateTimeOffset
+
+  order      Order @relation(fields: [order_id], references: [order_id], onDelete: NoAction, onUpdate: NoAction)
+  operator   User? @relation("LogisticsOperator", fields: [operator_id], references: [user_id], onDelete: NoAction, onUpdate: NoAction)
+  pvz_worker User? @relation("PvzWorker", fields: [pvz_worker_id], references: [user_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("shipments")
+}
+
+// ============================================================================
+// 5. Заказы, эскроу-платежи, возвраты и арбитраж (FEAT3, FEAT5, FEAT7)
+// ============================================================================
+
+model Order {
+  order_id          BigInt    @id @default(autoincrement())
+  order_number      String    @unique @db.NVarChar(20) // Формат MP-YYYY-MM-DD-XXXXX (BR-F1)
+  buyer_id          BigInt
+  pvz_id            Int
+  status            String    @db.NVarChar(50)
+  payment_method    String    @default("online_escrow") @db.NVarChar(30) // online_escrow, pay_at_pvz
+  delivery_fee      Decimal   @default(0.00) @db.Decimal(10, 2)
+  discount_amount   Decimal   @default(0.00) @db.Decimal(12, 2)
+  total_amount      Decimal   @db.Decimal(12, 2)
+  offer_accepted_at DateTime  @default(now()) @db.DateTimeOffset
+  pickup_code       String?   @db.NVarChar(6) // 6-значный одноразовый код получения на ПВЗ (BR-A2, BR-C7)
+  pickup_code_used  Boolean   @default(false)
+  created_at        DateTime  @default(now()) @db.DateTimeOffset
+  issued_at         DateTime? @db.DateTimeOffset // Дата/время выдачи или отказа при выдаче на ПВЗ
+
+  buyer           User            @relation("BuyerOrders", fields: [buyer_id], references: [user_id], onDelete: NoAction, onUpdate: NoAction)
+  pickup_point    PickupPoint     @relation(fields: [pvz_id], references: [pvz_id], onDelete: NoAction, onUpdate: NoAction)
+  items           OrderItem[]
+  payments        Payment[]
+  shipments       Shipment[]
+  return_requests ReturnRequest[]
+
+  @@map("orders")
+}
+
+model OrderItem {
+  order_item_id   BigInt  @id @default(autoincrement())
+  order_id        BigInt
+  product_id      BigInt
+  cell_id         Int?
+  quantity        Int
+  unit_price      Decimal @db.Decimal(12, 2)
+  commission_rate Decimal @db.Decimal(5, 2)
+  item_status     String  @default("active") @db.NVarChar(30) // active, purchased, rejected_at_pvz, returned
+
+  order           Order           @relation(fields: [order_id], references: [order_id], onDelete: NoAction, onUpdate: NoAction)
+  product         Product         @relation(fields: [product_id], references: [product_id], onDelete: NoAction, onUpdate: NoAction)
+  cell            StorageCell?    @relation(fields: [cell_id], references: [cell_id], onDelete: NoAction, onUpdate: NoAction)
+  return_requests ReturnRequest[]
+
+  @@map("order_items")
+}
+
+model Payment {
+  payment_id        BigInt   @id @default(autoincrement())
+  order_id          BigInt
+  gateway_name      String   @default("mock_yukassa") @db.NVarChar(50)
+  external_tx_id    String   @unique @db.NVarChar(128)
+  operation_type    String   @db.NVarChar(20) // charge, refund, payout
+  amount            Decimal  @db.Decimal(12, 2)
+  commission_amount Decimal  @default(0.00) @db.Decimal(12, 2)
+  escrow_status     String   @db.NVarChar(30) // pending, frozen, released, partial_refund, refunded
+  created_at        DateTime @default(now()) @db.DateTimeOffset
+
+  order Order @relation(fields: [order_id], references: [order_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("payments")
+}
+
+model ReturnRequest {
+  return_id            BigInt   @id @default(autoincrement())
+  order_id             BigInt
+  order_item_id        BigInt
+  buyer_id             BigInt
+  inspector_id         BigInt?
+  reason               String   @db.NVarChar(50)
+  buyer_comment        String?  @db.NVarChar(1000)
+  photo_url            String?  @db.NVarChar(Max) // Путь к фотографии дефекта от покупателя
+  pvz_return_code      String?  @db.NVarChar(10) // 7-значный код сдачи возврата в ПВЗ (1000000..9999999)
+  status               String   @default("created") @db.NVarChar(30) // created, approved_for_pvz, approved, rejected, in_arbitration, warehouse_check, completed, closed_rejected
+  seller_decision      String?  @db.NVarChar(20)
+  seller_reject_reason String?  @db.NVarChar(1000) // Обязательная причина отклонения возврата продавцом
+  inspection_result    String?  @db.NVarChar(30) // restocked, written_off, mismatch
+  refund_amount        Decimal? @db.Decimal(12, 2)
+  created_at           DateTime @default(now()) @db.DateTimeOffset
+
+  order      Order     @relation(fields: [order_id], references: [order_id], onDelete: NoAction, onUpdate: NoAction)
+  order_item OrderItem @relation(fields: [order_item_id], references: [order_item_id], onDelete: NoAction, onUpdate: NoAction)
+  buyer      User      @relation("ReturnBuyer", fields: [buyer_id], references: [user_id], onDelete: NoAction, onUpdate: NoAction)
+  inspector  User?     @relation("ReturnInspector", fields: [inspector_id], references: [user_id], onDelete: NoAction, onUpdate: NoAction)
+  dispute    Dispute?
+
+  @@map("return_requests")
+}
+
+model Dispute {
+  dispute_id         BigInt    @id @default(autoincrement())
+  return_id          BigInt    @unique
+  opened_by          BigInt
+  moderator_id       BigInt?
+  status             String    @default("open") @db.NVarChar(30) // open, resolved_buyer, resolved_seller
+  resolution_comment String?   @db.NVarChar(Max)
+  opened_at          DateTime  @default(now()) @db.DateTimeOffset
+  resolved_at        DateTime? @db.DateTimeOffset
+
+  return_request ReturnRequest @relation(fields: [return_id], references: [return_id], onDelete: NoAction, onUpdate: NoAction)
+  opener         User          @relation("DisputeOpener", fields: [opened_by], references: [user_id], onDelete: NoAction, onUpdate: NoAction)
+  moderator      User?         @relation("DisputeModerator", fields: [moderator_id], references: [user_id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("disputes")
+}

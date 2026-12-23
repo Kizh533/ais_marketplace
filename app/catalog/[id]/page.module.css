@@ -1,0 +1,261 @@
+/* Стили динамической страницы карточки товара (/catalog/[id]) */
+
+/* Ссылка возврата в общий каталог товаров */
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--primary);
+  margin-bottom: 18px;
+}
+
+.backLink:hover {
+  text-decoration: underline;
+}
+
+/* Двухколоночная сетка карточки (изображение + панель информации) и адаптивный перенос */
+.layout {
+  display: grid;
+  grid-template-columns: 440px 1fr;
+  gap: 28px;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Левая панель с основным изображением товара */
+.imagePanel {
+  background: #ffffff;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  height: 400px;
+  padding: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-sm);
+}
+
+.image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* Правая информационная карточка товара */
+.infoPanel {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Верхняя панель метаданных: категория, артикул SKU и рейтинг */
+.metaTop {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+
+.catBadge {
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  background: var(--primary-light);
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.skuCode {
+  font-family: var(--font-mono);
+  color: var(--text-muted);
+}
+
+.ratingBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 700;
+  color: #b45309;
+  background: var(--warning-light);
+  border: 1px solid var(--warning-border);
+  padding: 2px 9px;
+  border-radius: var(--radius-full);
+}
+
+/* Основной заголовок карточки товара */
+.title {
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+/* Блок информации о продавце и цветовой индикации складских остатков */
+.sellerBox {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  font-size: 13.5px;
+}
+
+.stockOk {
+  color: var(--success);
+  font-weight: 700;
+}
+
+.stockLow {
+  color: var(--warning-hover);
+  font-weight: 700;
+}
+
+/* Секция цены, кнопки «Добавить в корзину» и степпера количества */
+.priceRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 14px 0;
+  border-top: 1px solid var(--border-color);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.price {
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.addBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 22px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--primary);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.addBtn:hover:not(:disabled) {
+  background: var(--primary-hover);
+}
+
+/* Группа управления количеством и кнопка перехода в корзину */
+.stepperWrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--primary);
+  border-radius: var(--radius-sm);
+  padding: 4px;
+  background: var(--primary-light);
+}
+
+.stepBtn {
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 5px;
+  background: var(--primary);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 17px;
+}
+
+.stepBtn:hover:not(:disabled) {
+  background: var(--primary-hover);
+}
+
+.stepVal {
+  min-width: 28px;
+  text-align: center;
+  font-weight: 800;
+  font-size: 16px;
+  color: var(--primary);
+}
+
+.cartLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--success);
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.cartLink:hover {
+  background: var(--success-hover);
+}
+
+/* Текстовые разделы описания и таблица технических характеристик */
+.sectionTitle {
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.description {
+  font-size: 14.5px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.attrsTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.attrsTable th,
+.attrsTable td {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--border-color);
+  text-align: left;
+}
+
+.attrsTable th {
+  width: 42%;
+  color: var(--text-muted);
+  font-weight: 600;
+  background: var(--bg-subtle);
+}
+
+/* Информационная заглушка для ненайденного или неопубликованного товара */
+.notFound {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 40px 24px;
+  text-align: center;
+}

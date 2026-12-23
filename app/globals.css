@@ -1,0 +1,130 @@
+/* Глобальные CSS-переменные (дизайн-токены) и базовый сброс стилей приложения */
+
+:root {
+  /* Цветовая палитра фоновых поверхностей */
+  --bg-page: #f5f7fb;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f1f5f9;
+  --bg-muted: #e2e8f0;
+  --bg-dark: #0f172a;
+
+  /* Цветовая палитра типографики и текстовых контрастов */
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --text-inverse: #ffffff;
+
+  /* Цвета разделителей и границ элементов интерфейса */
+  --border-color: #e2e8f0;
+  --border-strong: #cbd5e1;
+
+  /* Основной акцентный цвет (кнопки, ссылки, активные состояния) */
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --primary-light: #eff6ff;
+  --primary-border: #bfdbfe;
+
+  /* Семантическая палитра успешных операций и подтвержденных статусов */
+  --success: #059669;
+  --success-hover: #047857;
+  --success-light: #ecfdf5;
+  --success-border: #a7f3d0;
+
+  /* Семантическая палитра предупреждений и пограничных состояний */
+  --warning: #d97706;
+  --warning-hover: #b45309;
+  --warning-light: #fffbeb;
+  --warning-border: #fde68a;
+
+  /* Семантическая палитра ошибок, критических уведомлений и опасных действий */
+  --danger: #dc2626;
+  --danger-hover: #b91c1c;
+  --danger-light: #fef2f2;
+  --danger-border: #fecaca;
+
+  /* Дополнительный акцентный цвет (фиолетовые статусы и метки) */
+  --purple: #7c3aed;
+  --purple-light: #f5f3ff;
+  --purple-border: #ddd6fe;
+
+  /* Стандартизированные радиусы скругления углов */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-full: 9999px;
+
+  /* Уровни глубины теней карточек и модальных окон */
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.07);
+  --shadow-lg: 0 10px 28px rgba(15, 23, 42, 0.12);
+
+  /* Максимальная ширина основного контейнера приложения (достаточна для таблиц аналитики без переноса SKU) */
+  --container-max: 1400px;
+
+  /* Системные стеки шрифтов: основной без засечек и моноширинный для кодов SKU/ПВЗ */
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+/* Единая блочная модель расчета размеров элементов (border-box) */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Базовые параметры документа: фон, цвет текста, шрифт и сглаживание рендеринга */
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Сброс стандартного оформления гиперссылок */
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Наследование параметров шрифта элементами форм и интерактивного ввода */
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+/* Интерактивный курсор и визуальная индикация заблокированных кнопок */
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+/* Обнуление стандартных внешних отступов заголовков и абзацев */
+h1, h2, h3, h4, p {
+  margin: 0;
+}
+
+/* Служебный класс скрытия текста для визуального отображения при сохранении доступности для скринридеров */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
